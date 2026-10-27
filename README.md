@@ -89,6 +89,11 @@ Mutter offers no server-side decorations on Wayland, so each app decides how its
   Flatpak apps need `--flatpak` once.
 - Firefox: `--firefox`, then untick "Title Bar" in Customize Toolbar and restart.
 - Chrome: Settings, Appearance, choose **GTK**. Applies without a restart.
+- VS Code: Settings, Window, set **Title Bar Style** to **native** (`"window.titleBarStyle": "native"`)
+  and restart. The custom title bar merges the menu into it and draws VS Code's own buttons.
+- Android Studio and other JetBrains IDEs: Settings, Appearance & Behavior, Appearance, untick
+  **Merge main menu with window title** and restart. The IDE then draws a separate title bar through
+  GTK, with the theme's buttons; the merged one uses icons built into the IDE.
 
 ## Build the stylesheets only
 
