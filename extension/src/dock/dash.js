@@ -11,7 +11,6 @@ import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
 import Shell from 'gi://Shell';
 
-import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Dash from 'resource:///org/gnome/shell/ui/dash.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
@@ -68,7 +67,7 @@ export const LubutoDashIcon = GObject.registerClass({
         // here is not an option: the shell drops every grab when a window
         // takes focus, so the popup would close on the first step anyway.
         if (this._previews?.isOpen)
-            this._previews.close(BoxPointer.PopupAnimation.FULL);
+            this._previews.close();
         else
             this._popupPreviews();
     }

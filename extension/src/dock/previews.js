@@ -12,7 +12,6 @@ import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
@@ -142,8 +141,9 @@ export class WindowPreviewMenu extends PopupMenu.PopupMenu {
         this.actor.hide();
 
         // Arrows walk the thumbnails; the stock menu walks a column.
-        this.actor.connect('key-press-event', (actor, event) => {
-            const symbol = event.get_key_symbol();
+        const keyController = new Clutter.KeyController();
+        keyController.connect('key-press', () => {
+            const [, symbol] = keyController.get_key();
             let direction = null;
             if (symbol === Clutter.KEY_Left)
                 direction = St.DirectionType.LEFT;
@@ -151,9 +151,20 @@ export class WindowPreviewMenu extends PopupMenu.PopupMenu {
                 direction = St.DirectionType.RIGHT;
             if (direction === null)
                 return Clutter.EVENT_PROPAGATE;
-            this.box.navigate_focus(global.stage.get_key_focus(), direction, true);
+            // The popup opens with the key focus on its box pointer, which
+            // is outside the box and no place to step sideways from; the
+            // first arrow enters the row at the matching end.
+            const focus = global.stage.get_key_focus();
+            if (focus && this.box.contains(focus)) {
+                this.box.navigate_focus(focus, direction, true);
+            } else {
+                this.box.navigate_focus(null, direction === St.DirectionType.RIGHT
+                    ? St.DirectionType.TAB_FORWARD
+                    : St.DirectionType.TAB_BACKWARD, false);
+            }
             return Clutter.EVENT_STOP;
         });
+        this.actor.add_action(keyController);
     }
 
     // Build the items for the app's windows now. The list follows the app
@@ -163,7 +174,7 @@ export class WindowPreviewMenu extends PopupMenu.PopupMenu {
         this._populate();
         this._app.connectObject('windows-changed', () => {
             if (appWindows(this._app).length < 2)
-                this.close(BoxPointer.PopupAnimation.FADE);
+                this.close({fadeOnly: true});
             else
                 this._populate();
         }, this);
@@ -171,7 +182,7 @@ export class WindowPreviewMenu extends PopupMenu.PopupMenu {
             if (!open)
                 this._app.disconnectObject(this);
         });
-        this.open(BoxPointer.PopupAnimation.FULL);
+        this.open();
         this._watchPointer();
     }
 
@@ -200,7 +211,7 @@ export class WindowPreviewMenu extends PopupMenu.PopupMenu {
             if (now - leftAt < LEAVE_DELAY)
                 return GLib.SOURCE_CONTINUE;
             this._pointerWatch = 0;
-            this.close(BoxPointer.PopupAnimation.FADE);
+            this.close({fadeOnly: true});
             return GLib.SOURCE_REMOVE;
         });
     }

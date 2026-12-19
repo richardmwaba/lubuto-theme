@@ -6,6 +6,7 @@
 // The corner shader takes the coverage maths from mutter's background shader
 // by way of Rounded Window Corners Reborn (GPL-3.0-or-later, flexagoon).
 
+import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
@@ -115,16 +116,9 @@ function offscreenBox(width, height) {
 // scale is the actor's.
 export const RoundedClipEffect = GObject.registerClass({
     GTypeName: 'LubutoRoundedClipEffect',
-}, class RoundedClipEffect extends Shell.GLSLEffect {
-    constructor() {
-        super();
-        this._bounds = this.get_uniform_location('bounds');
-        this._clipRadius = this.get_uniform_location('clipRadius');
-        this._pixelStep = this.get_uniform_location('pixelStep');
-    }
-
-    vfunc_build_pipeline() {
-        this.add_glsl_snippet(Cogl.SnippetHook.FRAGMENT, CORNER_DECLARATIONS, CORNER_CODE, false);
+}, class RoundedClipEffect extends Clutter.ShaderEffect {
+    vfunc_get_static_snippet() {
+        return Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, CORNER_DECLARATIONS, CORNER_CODE);
     }
 
     setFrame(width, height, radius) {
@@ -143,9 +137,9 @@ export const RoundedClipEffect = GObject.registerClass({
         const y = -Math.trunc(box.y1) * scale;
         const r = Math.min(radius * scale, w * scale / 2, h * scale / 2);
 
-        this.set_uniform_float(this._bounds, 4, [x, y, x + w * scale, y + h * scale]);
-        this.set_uniform_float(this._clipRadius, 1, [r]);
-        this.set_uniform_float(this._pixelStep, 2, [1 / textureWidth, 1 / textureHeight]);
+        this.set_uniform_float('bounds', 4, [x, y, x + w * scale, y + h * scale]);
+        this.set_uniform_float('clipRadius', 1, [r]);
+        this.set_uniform_float('pixelStep', 2, [1 / textureWidth, 1 / textureHeight]);
         this.queue_repaint();
     }
 });
