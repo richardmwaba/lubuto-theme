@@ -21,8 +21,20 @@ export const StaticBlurEffect = GObject.registerClass({
         super({mode: Shell.BlurMode.ACTOR, ...params});
         this._unscaledRadius = 0;
         this._themeContext = St.ThemeContext.get_for_stage(global.stage);
-        this._themeContext.connectObject('notify::scale-factor',
-            () => this._updateRadius(), this);
+    }
+
+    // The scale handler lives as long as the effect is on an actor. A
+    // dispose vfunc is the wrong place to drop it: at a shell shutdown the
+    // effect is finalised from the garbage collector, where gjs refuses to
+    // run JavaScript and logs a critical for each effect.
+    vfunc_set_actor(actor) {
+        super.vfunc_set_actor(actor);
+        this._themeContext.disconnectObject(this);
+        if (actor) {
+            this._themeContext.connectObject('notify::scale-factor',
+                () => this._updateRadius(), this);
+            this._updateRadius();
+        }
     }
 
     set unscaledRadius(value) {
@@ -36,12 +48,6 @@ export const StaticBlurEffect = GObject.registerClass({
 
     _updateRadius() {
         this.radius = Math.max(0.5, this._unscaledRadius * this._themeContext.scale_factor);
-    }
-
-    vfunc_dispose() {
-        this._themeContext?.disconnectObject(this);
-        this._themeContext = null;
-        super.vfunc_dispose();
     }
 });
 

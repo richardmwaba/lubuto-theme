@@ -49,6 +49,7 @@ export class Backdrop {
         this._wallpaperHolder = null;
         this._mirrors = {};
         this._radius = radius;
+        this._below = null;
         this._frame = null;
         this._layoutLater = 0;
 
@@ -106,9 +107,9 @@ export class Backdrop {
     // Parent the actor, then load the background. Loading first would map a
     // background actor with no allocation, which Clutter warns about.
     attach(parent, below = null) {
+        this._below = below;
         parent.add_child(this.actor);
-        if (below)
-            parent.set_child_below_sibling(this.actor, below);
+        this._restack();
 
         if (this._source === 'wallpaper') {
             this._bgManager = new Background.BackgroundManager({
@@ -120,6 +121,18 @@ export class Backdrop {
             this._bgManager.connect('changed', () => this._syncWallpaper());
             this._syncWallpaper();
         }
+    }
+
+    // Keeps the backdrop directly below the surface it belongs to. A menu
+    // raises its box pointer to the top of the parent after it announces that
+    // it is open, which leaves a backdrop placed from that announcement
+    // several siblings down.
+    _restack() {
+        const parent = this.actor?.get_parent();
+        if (!parent || !this._below || this._below.get_parent() !== parent)
+            return;
+        if (this.actor.get_next_sibling() !== this._below)
+            parent.set_child_below_sibling(this.actor, this._below);
     }
 
     _syncWallpaper() {
@@ -172,6 +185,7 @@ export class Backdrop {
         const margin = Math.ceil(this._radius * scale * 2);
         const monitor = this.monitor;
 
+        this._restack();
         this.actor.set_position(f.originX, f.originY);
         this.actor.set_size(f.width, f.height);
 
@@ -294,6 +308,7 @@ export class Backdrop {
         this._clone = null;
         this.actor?.destroy();
         this.actor = null;
+        this._below = null;
         this._blurred = null;
         this._wallpaper = null;
         this._wallpaperHolder = null;
