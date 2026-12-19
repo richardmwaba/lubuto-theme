@@ -33,7 +33,7 @@ env -i PATH=/usr/bin:/bin HOME=$HOME XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_
 
 ## Sass conventions
 
-- Entry files in `src/gtk/*/` and `src/gnome-shell/shell-50/` configure `_config.scss` once with
+- Entry files in `src/gtk/*/` and `src/gnome-shell/shell-51/` configure `_config.scss` once with
   `@use ... with (...)` and load the rest plainly. Partials read the variant through `config.$variant`.
 - New colours go in `_colors.scss`, new sizes and radii in `_variables.scss`. Use the glass tokens
   (`$glass-tint`, `$glass-rim`, `$glass-highlight`, `$glass-shadow`, `$radius-window/surface/control`)

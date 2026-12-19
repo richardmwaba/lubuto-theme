@@ -128,7 +128,7 @@ install() {
 [Desktop Entry]
 Type=X-GNOME-Metatheme
 Name=${variant}
-Comment=Lubuto, a Liquid Glass theme for GNOME 50 based on Orchis
+Comment=Lubuto, a Liquid Glass theme for GNOME 51 based on Orchis
 Encoding=UTF-8
 
 [X-GNOME-Metatheme]
@@ -141,7 +141,7 @@ INDEX
 
   mkdir -p                                                                                   "$THEME_DIR/gnome-shell"
   cp -r "$SRC_DIR/gnome-shell/pad-osd.css"                                                   "$THEME_DIR/gnome-shell"
-  compile_scss "$SRC_DIR/gnome-shell/shell-50/gnome-shell${ELSE_DARK:-}$size.scss"           "$THEME_DIR/gnome-shell/gnome-shell.css"
+  compile_scss "$SRC_DIR/gnome-shell/shell-51/gnome-shell${ELSE_DARK:-}$size.scss"           "$THEME_DIR/gnome-shell/gnome-shell.css"
 
   if [[ -n "$asset_source" ]]; then
     ln -s "../../${asset_source}/gnome-shell/assets"                                         "$THEME_DIR/gnome-shell/assets"
@@ -351,12 +351,12 @@ check_shell() {
   if has_command gnome-shell; then
     local version
     version="$(gnome-shell --version | cut -d ' ' -f 3 | cut -d . -f 1)"
-    if [[ "${version:-0}" -lt 50 ]]; then
-      echo "Lubuto targets GNOME Shell 50 or later. Found $(gnome-shell --version)."
+    if [[ "${version:-0}" -lt 51 ]]; then
+      echo "Lubuto targets GNOME Shell 51 or later. Found $(gnome-shell --version)."
       echo "The theme installs anyway, but the shell stylesheet is untested on this version."
     fi
   else
-    echo "'gnome-shell' not found. Installing the GTK theme and the GNOME 50 shell stylesheet anyway."
+    echo "'gnome-shell' not found. Installing the GTK theme and the GNOME 51 shell stylesheet anyway."
   fi
 }
 
@@ -776,7 +776,7 @@ install_extension() {
   fi
 
   if ! has_command gnome-extensions; then
-    echo "'gnome-extensions' not found. GNOME Shell 50 is required for the extension."
+    echo "'gnome-extensions' not found. GNOME Shell 51 is required for the extension."
     exit 1
   fi
 

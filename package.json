@@ -1,7 +1,7 @@
 {
   "name": "lubuto",
   "version": "1.0.0",
-  "description": "GNOME 50 theme and shell extension with a Liquid Glass look, forked from Orchis",
+  "description": "GNOME 51 theme and shell extension with a Liquid Glass look, forked from Orchis",
   "private": true,
   "license": "GPL-3.0-or-later",
   "scripts": {

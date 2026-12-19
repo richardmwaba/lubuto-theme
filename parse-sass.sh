@@ -48,7 +48,7 @@ done
 
 for color in "${_GCOLOR_VARIANTS[@]}"; do
   for size in "${_SIZE_VARIANTS[@]}"; do
-    "$SASS" "${SASS_OPT[@]}" "$REPO_DIR/src/gnome-shell/shell-50/gnome-shell$color$size."{scss,css} || exit 1
+    "$SASS" "${SASS_OPT[@]}" "$REPO_DIR/src/gnome-shell/shell-51/gnome-shell$color$size."{scss,css} || exit 1
   done
 done
 
