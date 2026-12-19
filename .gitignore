@@ -8,3 +8,4 @@ src/gtk/*/*.css
 build/
 screenshots/
 docs/PLAN.md
+docs/PLAN-GNOME-51.md

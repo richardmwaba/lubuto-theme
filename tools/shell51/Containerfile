@@ -1,0 +1,17 @@
+# GNOME Shell 51 test bed: the Fedora 45 shell, toolkits and the tools the
+# headless harness needs. Built and run by tools/shell51.sh.
+#
+# Weak dependencies are off to keep the image small, so the image loaders,
+# icons, fonts and wallpapers the shell needs to draw anything are listed.
+FROM registry.fedoraproject.org/fedora:45
+
+RUN dnf -y install --setopt=install_weak_deps=False \
+        gnome-shell gjs gtk3 gtk4 libadwaita \
+        mesa-dri-drivers mesa-libEGL mesa-libgbm \
+        dbus-daemon glib2-devel gobject-introspection-devel \
+        mutter-devel \
+        python3-gobject python3-dbusmock xorg-x11-server-Xwayland \
+        glycin-loaders glycin-thumbnailer librsvg2 adwaita-icon-theme \
+        adwaita-sans-fonts adwaita-mono-fonts gnome-backgrounds \
+        gdb procps-ng \
+    && dnf clean all
