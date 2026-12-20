@@ -492,6 +492,11 @@ else
     exit 0
   fi
 
+  if [[ "$gdm" == 'true' ]] && ! has_command glib-compile-resources; then
+    echo "--gdm needs glib-compile-resources. On Fedora: sudo dnf install glib2-devel"
+    exit 1
+  fi
+
   clean_theme
   install_theme
 

@@ -612,6 +612,13 @@ uninstall_firefox() {
 GDM_RESOURCE=/usr/share/gnome-shell/gnome-shell-theme.gresource
 GDM_BACKUP="$GDM_RESOURCE.lubuto-backup"
 
+# Whether the system resource is a Lubuto build. Only Lubuto's stylesheet
+# styles the dock, so its selector tells the two apart.
+gdm_resource_is_lubuto() {
+  gresource extract "$GDM_RESOURCE" /org/gnome/shell/theme/gnome-shell-dark.css 2> /dev/null |
+    grep -q '\.lubuto-dock'
+}
+
 install_gdm() {
   local dest="$1"
   local name="$2"
@@ -636,11 +643,25 @@ print(urllib.parse.unquote(u.removeprefix("file://")) if u.startswith("file://")
     echo -e "\nGDM: login background '$background'."
   fi
 
-  echo -e "\nGDM: building a login screen resource from '$THEME_DIR'..."
-  python3 "$REPO_DIR/tools/build-gdm-theme.py" "$THEME_DIR/gnome-shell" "$built" "${extra[@]}" || exit 1
+  # The build starts from the stock resource of the installed shell. A stock
+  # system file is that resource, and it becomes the backup: a backup from
+  # before a gnome-shell update belongs to another shell version. Under a
+  # Lubuto build, the backup is the stock resource.
+  local stock="$GDM_RESOURCE"
+  local commands="cp -pf '$GDM_RESOURCE' '$GDM_BACKUP'; install -m 644 '$built' '$GDM_RESOURCE'"
+  if gdm_resource_is_lubuto; then
+    if [[ ! -f "$GDM_BACKUP" ]]; then
+      echo -e "\nGDM: the login screen resource is a Lubuto build and its backup is missing."
+      echo "Reinstall gnome-shell to restore the stock resource, then run this step again."
+      return 1
+    fi
+    stock="$GDM_BACKUP"
+    commands="install -m 644 '$built' '$GDM_RESOURCE'"
+  fi
 
-  # The original is kept once; later runs replace a Lubuto resource.
-  local commands="[ -f '$GDM_BACKUP' ] || cp -p '$GDM_RESOURCE' '$GDM_BACKUP'; install -m 644 '$built' '$GDM_RESOURCE'"
+  echo -e "\nGDM: building a login screen resource from '$THEME_DIR'..."
+  python3 "$REPO_DIR/tools/build-gdm-theme.py" "$THEME_DIR/gnome-shell" "$built" "$stock" "${extra[@]}" || exit 1
+
   if [[ "$UID" == "$ROOT_UID" ]]; then
     sh -c "$commands"
   elif [[ -t 0 ]] && command -v sudo > /dev/null; then
@@ -658,7 +679,14 @@ uninstall_gdm() {
     echo -e "\nNo backup at $GDM_BACKUP; the GDM step was not applied."
     return 0
   fi
+  # A stock system file means a gnome-shell update already replaced the
+  # Lubuto build, and the backup belongs to the shell version before it.
   local commands="mv -f '$GDM_BACKUP' '$GDM_RESOURCE'"
+  local message="Restored the stock login screen resource."
+  if ! gdm_resource_is_lubuto; then
+    commands="rm -f '$GDM_BACKUP'"
+    message="The login screen already uses the stock resource; removed the outdated backup."
+  fi
   if [[ "$UID" == "$ROOT_UID" ]]; then
     sh -c "$commands"
   elif [[ -t 0 ]] && command -v sudo > /dev/null; then
@@ -668,7 +696,7 @@ uninstall_gdm() {
     echo "  sudo sh -c \"$commands\""
     return 0
   fi
-  echo -e "\nRestored the stock login screen resource."
+  echo -e "\n$message"
 }
 
 gdm_theme() {
@@ -764,6 +792,14 @@ sync_extension_tweaks() {
      ! gsettings --schemadir "$schemas" set org.gnome.shell.extensions.lubuto theme-shade "'${shade:-grey}'" 2> /dev/null ||
      ! gsettings --schemadir "$schemas" set org.gnome.shell.extensions.lubuto theme-tweaks "[$list]" 2> /dev/null; then
     echo "The installed extension has no tweak keys yet; reinstall it with -e and log in again."
+  fi
+
+  # With one size installed, the extension has to look for that size; with
+  # both, the choice stays with the user.
+  if (( ${#sizes[@]} == 1 )); then
+    local compact='false'
+    [[ "${sizes[0]}" == '-Compact' ]] && compact='true'
+    gsettings --schemadir "$schemas" set org.gnome.shell.extensions.lubuto compact "$compact" 2> /dev/null
   fi
 }
 
