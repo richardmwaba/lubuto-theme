@@ -42,25 +42,34 @@
     }
   }
 
-  .a11y-button,
-  .cancel-button,
-  .switch-user-button,
-  .login-dialog-session-list-button {
+  // The next button sits inside the entry, over the entry's trailing padding.
+  .login-dialog-button.next-button {
     padding: 0;
-    border-radius: 99px;
-    width: 32px;
-    height: 32px;
     border: none;
-    background-color: colors.on(dark, divider);
+    box-shadow: none;
+    background-color: transparent;
     color: colors.on(dark, secondary);
 
-    &:hover,&:focus { color: colors.on(dark); }
-    &:active {
-      color: colors.on(dark);
-      background-color: colors.on(dark, track);
-    }
+    &:hover,&:focus,&:active { color: colors.on(dark); }
+    &:insensitive { color: colors.on(dark, disabled); }
 
     StIcon { icon-size: variables.$base-icon-size; }
+  }
+
+  .login-dialog-input-well { margin: 9px 0; }
+  .login-dialog-prompt-entry-area { margin: 0.5em 20px; }
+
+  .login-dialog-prompt-entry {
+    &:ltr { padding-right: 2.5em; }
+    &:rtl { padding-left: 2.5em; }
+  }
+
+  // The margin goes on the well's children, the next button and the spinner
+  // that replaces it: the well fills the entry area, so a margin of its own
+  // moves nothing.
+  .login-dialog-default-button-well {
+    :ltr { margin-right: 12px; }
+    :rtl { margin-left: 12px; }
   }
 
   .caps-lock-warning-label,
@@ -69,9 +78,33 @@
   }
 }
 
+// The round buttons. The bottom button group is a sibling of the dialog's
+// prompt, so these match on the button class alone.
+.login-dialog-button.a11y-button,
+.login-dialog-button.cancel-button,
+.login-dialog-button.switch-user-button,
+.login-dialog-button.login-dialog-auth-menu-button,
+.login-dialog-button.login-dialog-session-list-button {
+  padding: 0;
+  border-radius: 99px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background-color: colors.on(dark, divider);
+  color: colors.on(dark, secondary);
+
+  &:hover,&:focus { color: colors.on(dark); }
+  &:active {
+    color: colors.on(dark);
+    background-color: colors.on(dark, track);
+  }
+
+  StIcon { icon-size: variables.$base-icon-size; }
+}
+
 .login-dialog-logo-bin { padding: 24px 0px; }
 .login-dialog-banner { color: colors.on(dark, secondary); }
-.login-dialog-button-box { width: 23em; spacing: 5px; }
+.login-dialog-button-box { height: 4em; spacing: 5px; }
 .login-dialog-message { text-align: center; }
 .login-dialog-message-hint,
 .login-dialog-message {
@@ -149,7 +182,7 @@
   padding-top: 24px;
   padding-bottom: 12px;
   spacing: variables.$space-size * 2;
-  width: 23em;
+  width: 30em;
 }
 
 .login-dialog-prompt-entry {
@@ -189,27 +222,28 @@
 
 .login-dialog-auth-list {
   spacing: variables.$space-size;
-  margin-left: 2em;
-}
-
-.login-dialog-auth-list-title {
-  margin-left: 2em;
-  padding-bottom: variables.$space-size;
-  color: colors.on(dark, secondary);
+  margin-top: 0.5em;
 }
 
 .login-dialog,
 .unlock-dialog {
-  .login-dialog-auth-list-item {
+  .login-dialog-auth-list-item,
+  .login-dialog-auth-list-title {
     border-radius: variables.$radius-control;
+    min-height: 3em;
     padding: variables.$space-size * 1.2;
+    margin-bottom: 4px;
+    margin-right: 4px;
     color: colors.on(dark, secondary);
+    background-color: colors.on(dark, divider);
     transition-duration: variables.$duration;
+
+    &.compact { min-height: 1.3em; }
 
     &:selected,
     &:focus,
     &:hover {
-      background-color: colors.on(dark, divider);
+      background-color: colors.on(dark, track);
       color: colors.on(dark);
     }
 
@@ -217,12 +251,144 @@
       background-color: colors.on(dark, track);
       color: colors.on(dark);
     }
+
+    &:insensitive { color: colors.on(dark, disabled); }
+  }
+
+  // The title heads the list and is not a choice, so it stays flat.
+  .login-dialog-auth-list-title {
+    margin: 0.5em 20px;
+    padding: 0;
+    background-color: transparent;
+    color: colors.on(dark, secondary);
   }
 }
 
-.login-dialog-auth-list-label {
-  font-weight: bold;
+.login-dialog-auth-list-title-label {
+  padding: variables.$space-size;
+  text-align: center;
+}
 
-  &:ltr { padding-left: variables.$space-size * 2.5; text-align: left; }
-  &:rtl { padding-right: variables.$space-size * 2.5; text-align: right; }
+.login-dialog-auth-list-item-title,
+.login-dialog-auth-list-item-subtitle {
+  text-align: center;
+  padding: 1.8px 2em;
+}
+
+.login-dialog-auth-list-item-title { color: colors.on(dark); }
+.login-dialog-auth-list-item-subtitle { color: colors.on(dark, secondary); }
+
+// Authentication method menu, in the bottom button group
+.login-dialog-auth-menu-button-popup {
+  padding: 18px;
+  margin-right: 12px;
+
+  .login-dialog-auth-menu-item-section {
+    padding-top: variables.$space-size;
+    &:first-child { padding-top: 0; }
+  }
+
+  .login-dialog-auth-menu-item-icon {
+    icon-size: variables.$base-icon-size;
+    margin-right: 8px;
+  }
+
+  .login-dialog-auth-menu-item-box { spacing: 3px; }
+}
+
+.login-dialog-auth-menu-button-indicator {
+  background-color: transparent !important;
+  margin: 32px;
+
+  .login-dialog-auth-menu-button-indicator-icons {
+    spacing: 18px;
+    .login-dialog-auth-menu-button-indicator-icon { icon-size: 2em; }
+  }
+
+  .login-dialog-auth-menu-button-indicator-description {
+    font-size: 1em;
+    font-weight: normal;
+    margin-left: 12px;
+    color: colors.on(dark, secondary);
+  }
+}
+
+.login-dialog-item-icon {
+  width: 1.3em;
+  height: 1.3em;
+  padding: 4.2px 6px;
+  border-radius: variables.$radius-control;
+  color: colors.on(dark);
+}
+
+.login-dialog-item-icon-popup.popup-menu { min-width: 0; }
+
+.login-dialog-item-icon-popup-box .login-dialog-item-icon-popup-labels {
+  spacing: 3px;
+  text-align: center;
+}
+
+// Buttons that start a method, and the web login prompt
+.login-dialog,
+.unlock-dialog {
+  .login-button,
+  .web-login-prompt-button {
+    border-radius: 99px;
+    font-weight: bold;
+    text-align: center;
+    box-shadow: none;
+    @include drawing.button(flat-normal, $tc: colors.on(dark));
+    background-color: colors.on(dark, divider);
+
+    &:hover,&:focus { @include drawing.button(flat-hover, $tc: colors.on(dark)); }
+    &:active { @include drawing.button(flat-active, $tc: colors.on(dark)); }
+    &:insensitive { @include drawing.button(flat-insensitive, $tc: colors.on(dark)); }
+  }
+
+  .login-button {
+    padding: 0;
+    margin: 0.2em 20px;
+    min-width: 12em;
+  }
+
+  .web-login-prompt-button {
+    padding: 15px 24px;
+    margin: 24px 8px 0;
+    min-width: 8em;
+  }
+}
+
+.web-login-prompt {
+  padding: variables.$space-size 27px;
+  spacing: 1.75em;
+}
+
+.web-login-spinner {
+  background-color: rgba(black, 0.5);
+  border: 5px transparent;
+  border-radius: 99px;
+}
+
+.web-login-title-label,
+.web-login-url-label,
+.web-login-code-title-label,
+.web-login-code-label {
+  font-size: 1em;
+  text-align: center;
+  color: colors.on(dark);
+}
+
+.web-login-title-label { color: colors.on(dark, secondary); }
+.web-login-url-label { font-family: monospace; }
+.web-login-url-label.web-login-url-label-long { font-size: 0.818em; }
+.web-login-code-label { font-weight: bold; }
+
+// A QR code needs dark modules on a light quiet zone to scan, whatever the
+// variant.
+.qr-code {
+  border-radius: 4px;
+  border-width: 1em;
+  background-color: #fafafb;
+  border-color: #fafafb;
+  color: #2e2e33;
 }
