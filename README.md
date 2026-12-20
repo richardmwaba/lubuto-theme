@@ -1,6 +1,6 @@
 # Lubuto
 
-Lubuto (Bemba: light) is a GNOME 50 theme with a Liquid Glass look, forked from
+Lubuto (Bemba: light) is a GNOME 51 theme with a Liquid Glass look, forked from
 [Orchis](https://github.com/vinceliuice/Orchis-theme) by vinceliuice.
 
 Two pieces make the look:
@@ -18,8 +18,8 @@ The nine colours, dark compact, rendered from the GTK 4 sample window with the f
 
 ## Requirements
 
-- GNOME Shell 50 on Wayland. Nothing older is supported, and nothing else is tested.
-- GTK 3.24, GTK 4.22 and libadwaita 1.9, the versions Fedora 44 ships.
+- GNOME Shell 51 on Wayland. Nothing older is supported, and nothing else is tested.
+- GTK 3.24, GTK 4.24 and libadwaita 1.10, the versions Fedora 45 ships. For GNOME 50, use release 1.0.0.
 - `node` and `npm` to build the stylesheets. The build pins Dart Sass (`sass-embedded`); a global `sass`
   works too.
 - Optional: `git` and `curl` for the icon and cursor step, `flatpak` for the Flatpak step.

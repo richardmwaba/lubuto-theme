@@ -1,6 +1,6 @@
 # Contributing
 
-Lubuto targets GNOME Shell 50 on Wayland, with the GTK and libadwaita versions Fedora 44 ships. A change
+Lubuto targets GNOME Shell 51 on Wayland, with the GTK and libadwaita versions Fedora 45 ships. A change
 that only works elsewhere is out of scope.
 
 ## Set up
@@ -47,7 +47,7 @@ env -i PATH=/usr/bin:/bin HOME=$HOME XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_
 
 - One module per behaviour under `extension/src/<module>/`, each with `enable()` and `disable()` that
   leave no actor, signal, effect or timeout behind.
-- Ported code is modernised to GNOME 50 conventions before it lands: ES modules, `connectObject`,
+- Ported code is modernised to GNOME 51 conventions before it lands: ES modules, `connectObject`,
   `InjectionManager`, no `Lang`, no `imports.*`. List it in `extension/THIRD_PARTY.md` with origin,
   version and licence.
 - Settings live in the schema with a prefs row each.

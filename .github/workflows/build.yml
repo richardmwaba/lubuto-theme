@@ -36,9 +36,9 @@ jobs:
   gtk-parse:
     name: Parse stylesheets with the target GTK
     runs-on: ubuntu-latest
-    # The theme targets GNOME 50. Ubuntu's GTK is older and rejects newer CSS,
-    # so the parser check runs on Fedora 44, the reference platform.
-    container: fedora:44
+    # The theme targets GNOME 51. Ubuntu's GTK is older and rejects newer CSS,
+    # so the parser check runs on Fedora 45, the reference platform.
+    container: fedora:45
     steps:
       - uses: actions/checkout@v4
       - name: Install GTK, libadwaita, Xvfb and node

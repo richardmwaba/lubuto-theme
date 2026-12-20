@@ -2,6 +2,42 @@
 
 Dates are when the release was tagged.
 
+## Unreleased
+
+Lubuto targets GNOME Shell 51, the version in Fedora 45. Release 1.0.0 is the last one for GNOME 50.
+
+### Extension
+
+- Runs on GNOME Shell 51. The corner and clip effects build on `Clutter.ShaderEffect`, because
+  `Shell.GLSLEffect` is gone; popup menus open and close with the 51 options; the dock previews
+  read keys through a key controller.
+- Popover blur: the backdrop sits directly under its menu on the first open. Shell 51 raises a
+  menu after it announces the open state, which left the backdrop several layers down.
+- Blur: a shell shutdown logs no `Attempting to run a JS callback during garbage collection`
+  criticals. The blur effect's scale handler follows the actor instead of a dispose function.
+- Dock previews: the first arrow key moves into the row of previews.
+
+### Shell theme
+
+- Login and lock screens follow the 51 dialogs: the next button inside the password entry, the
+  wider prompt, the round session and accessibility buttons at the bottom, the authentication
+  method list and menu, web login, and the QR code.
+
+### Installer
+
+- `--gdm` after a gnome-shell update keeps the stock resource of the installed shell as the
+  backup, and `--remove --gdm` restores that one. A backup from before the update belongs to
+  the previous shell and is discarded.
+- `-s compact` or `-s standard` sets the extension's size, so a fresh install loads its shell
+  theme without a visit to the preferences.
+- `--gdm` checks for `glib-compile-resources` before it installs anything.
+
+### Tools
+
+- `tools/shell51.sh` runs the extension in a headless GNOME Shell 51 inside a Fedora 45
+  container, with scenarios for loading, popovers, dock previews, a session walk, monitor
+  hotplug, and X11 windows.
+
 ## 1.0.0 (2026-10-22)
 
 ### Extension
