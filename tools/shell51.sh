@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GNOME Shell 51 test bed: a Fedora 45 container that runs the headless
-# shell with the repository's extension, for machines still on GNOME 50.
+# shell with the repository's extension, for machines on an older GNOME.
 #
 # Usage:
 #   shell51.sh build                      Build the container image.
