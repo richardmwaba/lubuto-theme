@@ -16,6 +16,9 @@ Lubuto targets GNOME Shell 51, the version in Fedora 45. Release 1.0.0 is the la
 - Blur: a shell shutdown logs no `Attempting to run a JS callback during garbage collection`
   criticals. The blur effect's scale handler follows the actor instead of a dispose function.
 - Dock previews: the first arrow key moves into the row of previews.
+- Dock autohide: a push against the bottom edge leaves the dock hidden while a fullscreen window
+  covers its monitor, so the edge stays with a remote desktop or a virtual machine. The overview
+  shows the dock as before.
 
 ### Shell theme
 

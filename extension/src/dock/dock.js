@@ -245,6 +245,12 @@ export class Dock {
         // hovers, so the hide check runs; it keeps the dock while the pointer
         // stays inside its box and hides it otherwise.
         this._pressureBarrier.connect('trigger', () => {
+            // The shell hides the dock under a fullscreen window, and the
+            // bottom edge belongs to that window: a remote desktop or a
+            // virtual machine has its own taskbar there. The overview still
+            // brings the dock back.
+            if (this._monitor?.inFullscreen)
+                return;
             this._show();
             this._scheduleHide(REVEAL_GRACE);
         });
