@@ -2,7 +2,7 @@
 
 Dates are when the release was tagged.
 
-## Unreleased
+## 1.1.0 (2026-12-25)
 
 Lubuto targets GNOME Shell 51, the version in Fedora 45. Release 1.0.0 is the last one for GNOME 50.
 
